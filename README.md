@@ -158,6 +158,21 @@ Exec=env JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 vlc --started-from-file %U
 
 Preserve any additional command-line arguments from the original desktop launcher.
 
+**Note on library symlinks:** Creating the compatibility symlinks (`libaacs.so.0` and `libbdplus.so.0` pointing to `libmmbd.so.0`), as described in [this MakeMKV forum post](https://forum.makemkv.com/forum/viewtopic.php?t=22845), is no longer necessary for the tested configuration.
+
+Modern versions of libbluray support MakeMKV's `libmmbd` library natively and include it in their search sequence for AACS and BD+ decryption. As long as `libmmbd.so.0` is installed in a standard library search path, libbluray can discover and load it directly.
+
+If MakeMKV is to be explicitly preferred over the system's native AACS and BD+ libraries, the environment variables `LIBAACS_PATH` and `LIBBDPLUS_PATH` can be used:
+
+```bash
+export LIBAACS_PATH=libmmbd
+export LIBBDPLUS_PATH=libmmbd
+```
+
+Note that the library name is specified without the `.so.0` suffix, as libbluray appends it internally.
+
+This approach avoids modifying or replacing system libraries and preserves compatibility with package-managed installations.
+
 ### 6.5. Notes
 
 - Setting `JAVA_HOME` explicitly allows the applications to use a specific Java installation independently of the system-wide default.
